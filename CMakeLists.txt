@@ -27,6 +27,7 @@ set(LHF_SOURCES
     "src/bytecode.c"
     "src/hashes.c"
     "src/scene.c"
+    "src/utils.c"
 )
 
 add_library(HatchFormats ${LHF_SOURCES})
@@ -38,6 +39,6 @@ if(COMPILE_DEMOS)
     target_link_libraries(HatchExtractor HatchFormats)
     add_executable(RSDKv4ToHSCN "demos/rsdkv4_to_hscn.c")
     target_link_libraries(RSDKv4ToHSCN HatchFormats)
-    #add_executable(RSDKv5ToHSCN "demos/rsdkv4_to_hscn.c")
-    #target_link_libraries(RSDKv5ToHSCN HatchFormats)
+    add_executable(RSDKv5ToHSCN "demos/rsdkv5_to_hscn.c")
+    target_link_libraries(RSDKv5ToHSCN HatchFormats)
 endif()

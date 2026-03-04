@@ -5,20 +5,50 @@
 
 #include "utils.h"
 
-/**
- *
- *
- *
- */
+typedef enum HatchSceneClassVar {
+	HSCN_VAR_UINT8,
+	HSCN_VAR_UINT16,
+	HSCN_VAR_UINT32,
+	HSCN_VAR_INT8,
+	HSCN_VAR_INT16,
+	HSCN_VAR_INT32,
+	HSCN_VAR_ENUM,
+	HSCN_VAR_BOOL,
+	HSCN_VAR_STRING,
+	HSCN_VAR_VECTOR2,
+	HSCN_VAR_UNKNOWN,
+	HSCN_VAR_COLOR
+} HatchSceneClassVar;
+
+typedef struct HatchSceneHash {
+    uint32_t a, b, c, d;
+} HatchSceneHash;
+
+typedef struct HatchSceneClass {
+    char *class_name;
+    char **property_names;
+    uint8_t *property_types;
+    uint8_t property_count;
+} HatchSceneClass;
+
+typedef struct HatchSceneEntity {
+    HatchSceneHash *property_hashes;
+    uint8_t *property_types;
+
+
+    HatchSceneHash hash;
+    uint32_t initial_x, initial_y;
+    uint8_t filter, property_count;
+
+} HatchSceneEntity;
 
 typedef struct HatchSceneScrollData {
-
     uint16_t relative_parallax, constant_parallax;
     uint8_t can_deform;
 } HatchSceneScrollData;
 
 typedef struct HatchSceneLayer {
-    const char *name;
+    char *name;
 
     uint16_t width, height;
 
@@ -34,24 +64,27 @@ typedef struct HatchSceneLayer {
 
     uint32_t tile_data_compressed_size, tile_data_uncompressed_size;
     uint32_t *tile_data;
-
-
 } HatchSceneLayer;
 
 
 typedef struct HatchScene {
+    HatchSceneLayer *layers;
+    HatchSceneClass *classes;
+    HatchSceneEntity *entities;
 
     uint32_t editor_bg_1, editor_bg_2;
 
+    uint16_t class_count, entity_count;
     uint8_t kit_count, layer_count;
     uint8_t major, minor, patch;
-
-    HatchSceneLayer *layers;
-
 } HatchScene;
+
+int HatchScene_init(HatchScene *p_this);
 
 int HatchScene_open(HatchScene *p_this, const char *p_path);
 
 int HatchScene_load(HatchScene *p_this, uint8_t *p_data, size_t p_data_size);
+
+int HatchScene_save(HatchScene *p_this, const char *p_path);
 
 #endif

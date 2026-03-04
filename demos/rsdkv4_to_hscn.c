@@ -1,10 +1,12 @@
 #include <assert.h>
 #include "hatch_formats/scene.h"
 
-/ **
+/**
 *
 *
 */
+
+
 
 int main(int arg_count, char **arg_vector){
     assert(arg_count >= 3);

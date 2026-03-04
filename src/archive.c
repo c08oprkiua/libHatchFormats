@@ -46,8 +46,13 @@ int internal_HatchFileHandle_write(HatchFileHandle *p_this, FILE *p_file){
     }
 
     if (p_this->data_flag & HATCHFILE_COMPRESSED){
+#ifdef LIBHFMTS_HAS_ZLIB
         printf("TODO: Implement file compression. Dumping uncompressed file without compressing.\n");
 
+#else
+        printf("WARNING: libHatchFormats compiled without zlib. Writing uncompressed file without compressing.\n");
+
+#endif
         p_this->compressed_size = p_this->size;
 
         return fwrite(p_this->data, sizeof(uint8_t), p_this->size, p_file);
@@ -57,14 +62,11 @@ int internal_HatchFileHandle_write(HatchFileHandle *p_this, FILE *p_file){
     }
 }
 
-#define READ_PASS 0
-#define WRITE_PASS_1 1
-#define WRITE_PASS_2 2
 
-static int internal_HatchArchive_readwrite(HatchArchive *p_this, FILE *p_file, const int p_pass){
-    ReadWriteFunc *rwfunc = p_pass > 0 ? &corrected_fwrite : &fread;
+static int internal_HatchArchive_readwrite(HatchArchive *p_this, FILE *p_file, const ReadWritePass p_pass){
+    ReadWriteFunc *rwfunc = p_pass > PASS_READ ? &corrected_fwrite : &fread;
 
-    if (p_pass > 0){
+    if (p_pass > PASS_READ){
         fwrite("HATCH", sizeof(char), 5, p_file);
     } else {
         char magic[5];
@@ -84,14 +86,14 @@ static int internal_HatchArchive_readwrite(HatchArchive *p_this, FILE *p_file, c
 
     printf("Archive info:\n\tVersion %u.%u.%u\n\tFile count: %u\n", p_this->major, p_this->minor, p_this->patch, p_this->file_count);
 
-    if (p_pass == READ_PASS){
+    if (p_pass == PASS_READ){
         p_this->files = (HatchFileHandle *) malloc(sizeof(HatchFileHandle) * p_this->file_count);
         p_this->hashes = (uint32_t *) malloc(sizeof(uint32_t) * p_this->file_count);
     }
 
     for (int cur_file = 0; cur_file < p_this->file_count; cur_file++){
         HatchFileHandle *new_file = &p_this->files[cur_file];
-        if (p_pass == READ_PASS){
+        if (p_pass == PASS_READ){
             new_file->filename = NULL;
         }
         rwfunc(&new_file->hash, sizeof(uint32_t), 1, p_file);
@@ -103,7 +105,7 @@ static int internal_HatchArchive_readwrite(HatchArchive *p_this, FILE *p_file, c
         p_this->hashes[cur_file] = new_file->hash;
     }
 
-    if (p_pass == WRITE_PASS_1){
+    if (p_pass == PASS_WRITE_1){
         for (int cur_file_idx = 0; cur_file_idx < p_this->file_count; cur_file_idx++){
             HatchFileHandle *cur_file = &p_this->files[cur_file_idx];
 
@@ -116,7 +118,7 @@ static int internal_HatchArchive_readwrite(HatchArchive *p_this, FILE *p_file, c
 
         //and then rewrite header
         fseek(p_file, 0, SEEK_SET);
-        internal_HatchArchive_readwrite(p_this, p_file, WRITE_PASS_2);
+        internal_HatchArchive_readwrite(p_this, p_file, PASS_WRITE_2);
 
         fclose(p_file);
     }
@@ -281,7 +283,7 @@ int HatchArchive_open(HatchArchive *p_this, const char *p_path){
 
     if(!cfile){ printf("Could not open archive at %s\n", p_path); return 0;}
 
-    return internal_HatchArchive_readwrite(p_this, cfile, false);
+    return internal_HatchArchive_readwrite(p_this, cfile, PASS_READ);
 }
 
 int HatchArchive_load(HatchArchive *p_this, uint8_t *p_data, size_t p_data_size){
@@ -292,7 +294,7 @@ int HatchArchive_load(HatchArchive *p_this, uint8_t *p_data, size_t p_data_size)
     fwrite(p_data, sizeof(uint8_t), p_data_size, cfile);
     fseek(cfile, 0, SEEK_SET);
 
-    return internal_HatchArchive_readwrite(p_this, cfile, false);
+    return internal_HatchArchive_readwrite(p_this, cfile, PASS_READ);
 }
 
 int HatchArchive_save(HatchArchive *p_this, const char *p_path){
@@ -304,7 +306,7 @@ int HatchArchive_save(HatchArchive *p_this, const char *p_path){
 
     if(!cfile){ printf("Could not open archive at %s\n", p_path); return 0;}
 
-    return internal_HatchArchive_readwrite(p_this, cfile, true);
+    return internal_HatchArchive_readwrite(p_this, cfile, PASS_WRITE_1);
 }
 
 bool HatchArchive_has_file_name(HatchArchive *p_this, const char *p_filename){
