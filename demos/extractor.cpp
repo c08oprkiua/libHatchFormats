@@ -1,6 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <filesystem>
+#include <stdlib.h>
 #include <string.h>
 
 const size_t string_buf_size = 512;

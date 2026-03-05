@@ -2,8 +2,7 @@
 #define LIBHATCHFMTS_HSCN_H
 
 #include <stdint.h>
-
-#include "utils.h"
+#include <stddef.h>
 
 typedef enum HatchSceneClassVar {
 	HSCN_VAR_UINT8,

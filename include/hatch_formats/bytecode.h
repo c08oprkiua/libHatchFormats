@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef enum HSLOptions {
     HAS_DEBUG_INFO = 1 << 0,

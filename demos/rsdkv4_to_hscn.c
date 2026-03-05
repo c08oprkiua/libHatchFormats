@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdio.h>
 #include "hatch_formats/scene.h"
 
 /**

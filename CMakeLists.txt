@@ -7,6 +7,8 @@ project(HatchFormats
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CPP_STANDARD 20)
 
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1) #For IDEs
 
 option(COMPILE_DEMOS "Compile demos for libHatchFormats" TRUE)
