@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef enum HatchSceneClassVar {
+typedef enum HatchSceneVarType {
 	HSCN_VAR_UINT8,
 	HSCN_VAR_UINT16,
 	HSCN_VAR_UINT32,
@@ -17,7 +17,24 @@ typedef enum HatchSceneClassVar {
 	HSCN_VAR_VECTOR2,
 	HSCN_VAR_UNKNOWN,
 	HSCN_VAR_COLOR
-} HatchSceneClassVar;
+} HatchSceneVarType;
+
+typedef struct HatchSceneString {
+    uint16_t length;
+    uint16_t *data;
+} HatchSceneString;
+
+typedef union HatchSceneVar {
+    uint8_t integer_8;
+    uint16_t integer_16;
+    uint32_t integer_32;
+    uint32_t color;
+    uint32_t enumerator;
+    uint32_t boolean;
+    uint32_t unknown;
+    uint64_t vec2;
+    HatchSceneString str;
+} HatchSceneVar;
 
 typedef struct HatchSceneHash {
     uint32_t a, b, c, d;
@@ -33,6 +50,7 @@ typedef struct HatchSceneClass {
 typedef struct HatchSceneEntity {
     HatchSceneHash *property_hashes;
     uint8_t *property_types;
+    HatchSceneVar *property_values;
 
 
     HatchSceneHash hash;

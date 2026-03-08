@@ -57,7 +57,7 @@ int internal_HatchFileHandle_write(HatchFileHandle *p_this, FILE *p_file){
 
         return fwrite(p_this->data, sizeof(uint8_t), p_this->size, p_file);
     } else {
-        printf("Writing %s: %zu, %u\n", p_this->filename, p_this->size, p_this->hash);
+        DEBUGGING("Writing %s: %zu, %u\n", p_this->filename, p_this->size, p_this->hash);
         return fwrite(p_this->data, sizeof(uint8_t), p_this->size + 1, p_file);
     }
 }
@@ -87,14 +87,17 @@ static int internal_HatchArchive_readwrite(HatchArchive *p_this, FILE *p_file, c
     printf("Archive info:\n\tVersion %u.%u.%u\n\tFile count: %u\n", p_this->major, p_this->minor, p_this->patch, p_this->file_count);
 
     if (p_pass == PASS_READ){
-        p_this->files = (HatchFileHandle *) malloc(sizeof(HatchFileHandle) * p_this->file_count);
-        p_this->hashes = (uint32_t *) malloc(sizeof(uint32_t) * p_this->file_count);
+        p_this->file_alloc_count = 1 << get_msb(p_this->file_count);
+
+        p_this->files = (HatchFileHandle *) malloc(sizeof(HatchFileHandle) * p_this->file_alloc_count);
+        p_this->hashes = (uint32_t *) malloc(sizeof(uint32_t) * p_this->file_alloc_count);
     }
 
     for (int cur_file = 0; cur_file < p_this->file_count; cur_file++){
         HatchFileHandle *new_file = &p_this->files[cur_file];
         if (p_pass == PASS_READ){
             new_file->filename = NULL;
+            new_file->data = NULL;
         }
         rwfunc(&new_file->hash, sizeof(uint32_t), 1, p_file);
         rwfunc(&new_file->offset, sizeof(uint64_t), 1, p_file);
@@ -220,12 +223,12 @@ HatchFileHandle *internal_HatchArchive_add_handle(HatchArchive *p_this){
 
     uint16_t new_file_count = p_this->file_count + 1;
 
-    DEBUGGING(printf("Adding handle: %u -> %u\n", p_this->file_count, new_file_count));
+    DEBUGGING("Adding handle: %u -> %u\n", p_this->file_count, new_file_count);
 
     if (new_file_count > p_this->file_alloc_count){
         uint32_t next_po2 = p_this->file_alloc_count << 1;
 
-        DEBUGGING(printf("Reallocating %u to %u for %u files\n", p_this->file_alloc_count, next_po2, new_file_count));
+        DEBUGGING("Reallocating %u to %u for %u files\n", p_this->file_alloc_count, next_po2, new_file_count);
 
         if (p_this->file_count >= UINT16_MAX || next_po2 >= UINT16_MAX){
             printf("Uint16 max size reached, can't add any more files to this HatchArchive!\n");
@@ -265,8 +268,8 @@ void HatchArchive_init(HatchArchive *p_this, uint16_t p_init_file_count){
 
     p_this->file_alloc_count = 1 << (current_shift_offset);
 
-    p_this->hashes = calloc(p_this->file_alloc_count, sizeof(uint32_t));
-    p_this->files = calloc(p_this->file_alloc_count, sizeof(HatchFileHandle));
+    p_this->hashes = malloc(sizeof(uint32_t) * p_this->file_alloc_count);
+    p_this->files = malloc(sizeof(HatchFileHandle) * p_this->file_alloc_count);
 
 
     p_this->major = 1; p_this->minor = 0; p_this->patch = 0;
@@ -277,7 +280,7 @@ void HatchArchive_init(HatchArchive *p_this, uint16_t p_init_file_count){
 int HatchArchive_open(HatchArchive *p_this, const char *p_path){
     PTHIS_CHECK(0);
 
-    DEBUGGING(printf("Opening archive: %s\n", p_path));
+    DEBUGGING("Opening archive: %s\n", p_path);
 
     FILE *cfile = fopen(p_path, "rb");
 
@@ -300,7 +303,7 @@ int HatchArchive_load(HatchArchive *p_this, uint8_t *p_data, size_t p_data_size)
 int HatchArchive_save(HatchArchive *p_this, const char *p_path){
     PTHIS_CHECK(0);
 
-    DEBUGGING(printf("Saving archive: %s\n", p_path));
+    DEBUGGING("Saving archive: %s\n", p_path);
 
     FILE *cfile = fopen(p_path, "wb");
 

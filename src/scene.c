@@ -1,5 +1,6 @@
 #include "hatch_formats/scene.h"
 #include "utils.h"
+#include <stdlib.h>
 
 const int scene_magic = 0x4E435348; //'HSCN'
 
@@ -157,18 +158,68 @@ static int internal_HatchScene_readwrite(HatchScene *p_this, FILE *cfile, const 
     for (int ent_idx = 0; ent_idx < p_this->entity_count; ent_idx++){
         HatchSceneEntity *cur_entity = &p_this->entities[ent_idx];
 
+        //The engine recognizes a magic hash of
+        // {.a = 0x19191919, .b = 0x29292929, .c = 0x39393939, .d = 0x49494949}
+        // for skipping entities of an "unknown" class.
         rwfunc(&cur_entity->hash.a, sizeof(uint32_t), 1, cfile);
         rwfunc(&cur_entity->hash.b, sizeof(uint32_t), 1, cfile);
         rwfunc(&cur_entity->hash.c, sizeof(uint32_t), 1, cfile);
         rwfunc(&cur_entity->hash.d, sizeof(uint32_t), 1, cfile);
 
-        //engine converts these to floats; float = uint32_t / 65536.0 when reading
+        //engine converts these to floats; `float = uint32_t / 65536.0` when reading
         rwfunc(&cur_entity->initial_x, sizeof(uint32_t), 1, cfile);
         rwfunc(&cur_entity->initial_y, sizeof(uint32_t), 1, cfile);
 
         rwfunc(&cur_entity->filter, sizeof(uint8_t), 1, cfile);
         rwfunc(&cur_entity->property_count, sizeof(uint8_t), 1, cfile);
 
+        if (p_pass == PASS_READ){
+            cur_entity->property_hashes = malloc(sizeof(HatchSceneHash) * cur_entity->property_count);
+            cur_entity->property_types = malloc(sizeof(uint8_t) * cur_entity->property_count);
+            cur_entity->property_values = calloc(sizeof(HatchSceneVar), cur_entity->property_count);
+        }
+
+        for(int prop_idx = 0; prop_idx < cur_entity->property_count; prop_idx++){
+            rwfunc(&cur_entity->property_hashes[prop_idx].a, sizeof(uint32_t), 1, cfile);
+            rwfunc(&cur_entity->property_hashes[prop_idx].b, sizeof(uint32_t), 1, cfile);
+            rwfunc(&cur_entity->property_hashes[prop_idx].c, sizeof(uint32_t), 1, cfile);
+            rwfunc(&cur_entity->property_hashes[prop_idx].d, sizeof(uint32_t), 1, cfile);
+
+            rwfunc(&cur_entity->property_types[prop_idx], sizeof(uint8_t), 1, cfile);
+
+            switch (cur_entity->property_types[prop_idx]) {
+				case HSCN_VAR_INT8:
+				case HSCN_VAR_UINT8:
+                    rwfunc(&cur_entity->property_values[prop_idx].integer_8, sizeof(uint8_t), 1, cfile);
+					break;
+				case HSCN_VAR_INT16:
+				case HSCN_VAR_UINT16:
+					rwfunc(&cur_entity->property_values[prop_idx].integer_16, sizeof(uint16_t), 1, cfile);
+					break;
+				case HSCN_VAR_ENUM:
+				case HSCN_VAR_BOOL:
+				case HSCN_VAR_COLOR:
+				case HSCN_VAR_INT32:
+				case HSCN_VAR_UINT32:
+				case HSCN_VAR_UNKNOWN:
+					rwfunc(&cur_entity->property_values[prop_idx].integer_32, sizeof(uint32_t), 1, cfile);
+					break;
+				case HSCN_VAR_VECTOR2:
+				    //Vector 2 is first x, then y, when read. each value is converted to float the same was as before:
+					// `float = uint32_t / 65536.0`.
+				    rwfunc(&cur_entity->property_values[prop_idx].vec2, sizeof(uint64_t), 1, cfile);
+					break;
+				case HSCN_VAR_STRING:
+                    rwfunc(&cur_entity->property_values[prop_idx].str.length, sizeof(uint16_t), 1, cfile);
+
+                    if (p_pass == PASS_READ){
+                        cur_entity->property_values[prop_idx].str.data = calloc(sizeof(uint16_t), cur_entity->property_values[prop_idx].str.length);
+                    }
+
+				    rwfunc(&cur_entity->property_values[prop_idx].str.data, sizeof(uint16_t), cur_entity->property_values[prop_idx].str.length, cfile);
+					break;
+				}
+        }
     }
 
     fclose(cfile);
