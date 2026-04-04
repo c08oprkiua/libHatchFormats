@@ -22,6 +22,24 @@
 
 #define PTHIS_CHECK(ret) if(!p_this){ printf("p_this is not initialized!\n"); return ret;}
 
+#define BASIC_ARRAY_API(prefix, suffix, this_type, array_type)\
+void prefix##_add_##suffix(this_type *p_this, array_type *p_type);\
+bool prefix##_remove_##suffix(this_type *p_this, uint32_t p_idx);\
+
+#define MAP_ARRAY_API(prefix, suffix, this_type, key_type, value_type)\
+void prefix##_add_##suffix(this_type *p_this, value_type p_type);\
+bool prefix##_has_##suffix(this_type *p_this, key_type p_key);\
+value_type prefix##_get_##suffix(this_type *p_this, key_type p_key);\
+int prefix##_get_##suffix##_idx(this_type *p_this, int p_idx);\
+bool prefix##_remove_##suffix(this_type *p_this, key_type p_key);\
+
+#define SERIALIZE_API(this_type)\
+void this_type##_new(this_type *p_this);\
+void this_type##_delete(this_type *p_this);\
+int this_type##_open(this_type *p_this, const char *p_path);\
+int this_type##_save(this_type *p_this, const char *p_path);\
+int this_type##_load(this_type *p_this, uint8_t *p_data, size_t p_data_size);\
+
 typedef enum ReadWritePass {
     PASS_READ = 0,
     PASS_WRITE_1 = 1,

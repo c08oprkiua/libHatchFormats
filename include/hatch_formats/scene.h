@@ -83,7 +83,6 @@ typedef struct HatchSceneLayer {
     uint32_t *tile_data;
 } HatchSceneLayer;
 
-
 typedef struct HatchScene {
     HatchSceneLayer *layers;
     HatchSceneClass *classes;
@@ -96,12 +95,13 @@ typedef struct HatchScene {
     uint8_t major, minor, patch;
 } HatchScene;
 
-int HatchScene_init(HatchScene *p_this);
-
+HatchScene *HatchScene_new();
+void HatchScene_delete();
 int HatchScene_open(HatchScene *p_this, const char *p_path);
-
+int HatchScene_save(HatchScene *p_this, const char *p_path);
 int HatchScene_load(HatchScene *p_this, uint8_t *p_data, size_t p_data_size);
 
-int HatchScene_save(HatchScene *p_this, const char *p_path);
+void HatchScene_add_entity(HatchScene *p_this, HatchSceneEntity *p_type);
+bool HatchScene_remove_entity(HatchScene *p_this, uint32_t p_hash);
 
 #endif

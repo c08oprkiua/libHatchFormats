@@ -86,6 +86,32 @@ int main(int arg_count, char * arg_vector[]){
             cur_layer->tile_data = malloc(sizeof(uint8_t) * cur_layer->tile_data_compressed_size);
             fread(cur_layer->tile_data, sizeof(uint8_t), cur_layer->tile_data_compressed_size, rsdk_file);
         }
+
+        fread(&out_scene.entity_count, sizeof(uint8_t), 1, rsdk_file);
+        out_scene.entities = malloc(sizeof(HatchSceneEntity) * out_scene.entity_count);
+
+        for(int cur_ent_idx = 0; cur_ent_idx < out_scene.entity_count; cur_ent_idx++){
+            HatchSceneEntity *cur_ent = &out_scene.entities[cur_ent_idx];
+
+            fread(&cur_ent->hash.a, sizeof(uint32_t), 1, rsdk_file);
+            fread(&cur_ent->hash.b, sizeof(uint32_t), 1, rsdk_file);
+            fread(&cur_ent->hash.c, sizeof(uint32_t), 1, rsdk_file);
+            fread(&cur_ent->hash.d, sizeof(uint32_t), 1, rsdk_file);
+
+            fread(&cur_ent->property_count, sizeof(uint8_t), 1, rsdk_file);
+
+            cur_ent->property_hashes = malloc(sizeof(uint32_t) * cur_ent->property_count);
+            cur_ent->property_types = malloc(sizeof(uint8_t) * cur_ent->property_count);
+            cur_ent->property_values = calloc(cur_ent->property_count, sizeof(HatchSceneVar));
+
+            for (int cur_prop_idx = 0; cur_prop_idx < cur_ent->property_count; cur_prop_idx++){
+                fread(&cur_ent->property_hashes[cur_prop_idx].a, sizeof(uint32_t), 1, rsdk_file);
+                fread(&cur_ent->property_hashes[cur_prop_idx].b, sizeof(uint32_t), 1, rsdk_file);
+                fread(&cur_ent->property_hashes[cur_prop_idx].c, sizeof(uint32_t), 1, rsdk_file);
+                fread(&cur_ent->property_hashes[cur_prop_idx].d, sizeof(uint32_t), 1, rsdk_file);
+                fread(&cur_ent->property_types[cur_prop_idx], sizeof(uint8_t), 1, rsdk_file);
+            }
+        }
     }
 
     return 0;

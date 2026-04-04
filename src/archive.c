@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
+
+
 int internal_HatchFileHandle_write(HatchFileHandle *p_this, FILE *p_file){
     bool data_loaded = (p_this->data != NULL) && (p_this->size > 0);
 
@@ -256,6 +258,17 @@ HatchFileHandle *internal_HatchArchive_add_handle(HatchArchive *p_this){
     p_this->file_count = new_file_count;
 
     return &p_this->files[p_this->file_count - 1];
+}
+
+HatchArchive *HatchArchive_new(){
+    HatchArchive *p_this = malloc(sizeof(HatchArchive));
+    p_this->hashes = NULL;
+    p_this->files = NULL;
+    p_this->major = 1; p_this->minor = 0; p_this->patch = 0;
+
+    HatchArchive_init(p_this, 0);
+
+    return p_this;
 }
 
 void HatchArchive_init(HatchArchive *p_this, uint16_t p_init_file_count){

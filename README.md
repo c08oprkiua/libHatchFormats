@@ -29,6 +29,15 @@ There are various demos of the library in the `demos/` directory. These will be 
 - [x] Basic reading 
 - [ ] Basic writing
 
+### HSL Object Index (`Objects.hcm`)
+- [ ] Basic reading 
+- [ ] Basic writing
+
 ### Hatch Scene (`.hscn`)
 - [ ] Basic reading (requires zlib)
 - [ ] Basic writing (requires zlib)
+
+### Hatch Animation (`.bin`)
+- [ ] Basic reading
+- [ ] Basic writing
+

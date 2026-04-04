@@ -39,5 +39,11 @@ size_t read_zlib_data(uint32_t *p_compressed, uint32_t *p_uncompressed, uint8_t 
 }
 
 size_t write_zlib_data(uint32_t *p_compressed, uint32_t *p_uncompressed, uint8_t *p_data, FILE *p_file){
+#ifdef LIBHFMTS_HAS_ZLIB
+    printf("TODO: Implement zlib compression\n");
 
+#else
+    printf("WARNING: LibHatchFormats not compiled with zlib; skipping reading of zlib data\n");
+    return fseek(p_file, *p_compressed, SEEK_CUR);
+#endif
 }

@@ -31,16 +31,18 @@ typedef struct HatchArchive {
 } HatchArchive;
 
 // Initializes a new HatchArchive
+HatchArchive *HatchArchive_new();
+// De-structs a HatchArchive for save freeing.
+void HatchArchive_delete(HatchArchive *p_this);
 void HatchArchive_init(HatchArchive *p_this, uint16_t p_init_file_count);
 // Open a HatchArchive from the supplied file path.
 // This will NOT load the data each HatchFileHandle in the archive, for space reasons.
 int HatchArchive_open(HatchArchive *p_this, const char *p_path);
+// Save a HatchArchive to the supplied file path.
+int HatchArchive_save(HatchArchive *p_this, const char *p_path);
 // Open a HatchArchive from the supplied data loaded into RAM.
 // This will NOT load the data each HatchFileHandle in the archive, for space reasons.
 int HatchArchive_load(HatchArchive *p_this, uint8_t *p_data, size_t p_data_size);
-// Save a HatchArchive to the supplied file path.
-int HatchArchive_save(HatchArchive *p_this, const char *p_path);
-
 
 
 // Shorthand check function to see if a HatchArchive has a particular file, by name.

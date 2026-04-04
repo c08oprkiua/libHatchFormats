@@ -2,6 +2,8 @@
 #include "utils.h"
 #include <stdlib.h>
 
+MAP_ARRAY_API(HatchSceneEntity, property, HatchSceneEntity, uint32_t, HatchSceneVar)
+
 const int scene_magic = 0x4E435348; //'HSCN'
 
 static void internal_HatchScene_skip_property(uint8_t p_type, FILE *p_file){
