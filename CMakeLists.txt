@@ -15,7 +15,7 @@ option(COMPILE_DEMOS "Compile demos for libHatchFormats" TRUE)
 option(LIBHFMTS_DEBUG "Compile libHatchFormats with debug outputs" TRUE)
 option(LIBHFMTS_VERBOSE "Compile libHatchFormats with verbose information outputs" TRUE)
 
-set(LHF_INCLUDES
+set(LHF_C_INCLUDES
     "include/hatch_formats/anim.h"
     "include/hatch_formats/archive.h"
     "include/hatch_formats/bytecode.h"
@@ -23,7 +23,7 @@ set(LHF_INCLUDES
     "include/hatch_formats/scene.h"
 )
 
-set(LHF_SOURCES
+set(LHF_C_SOURCES
     "src/anim.c"
     "src/archive.c"
     "src/bytecode.c"
@@ -32,9 +32,36 @@ set(LHF_SOURCES
     "src/utils.c"
 )
 
-add_library(HatchFormats ${LHF_SOURCES})
+set(LHF_CXX_SOURCES
+    "src/archive.cpp"
+)
+
+add_library(HatchFormats ${LHF_C_SOURCES} ${LHF_CXX_SOURCES})
+
+#TODO: other-than-GCC options
+target_link_options(HatchFormats PRIVATE "-nostdlib++")
+target_compile_options(HatchFormats PRIVATE "-fno-unwind-tables" "-fno-rtti")
+
+if(${CMAKE_BUILD_TYPE} STREQUAL "Debug")
+    target_compile_definitions(HatchFormats PRIVATE "LIBHFMTS_DEBUG" "LIBHFMTS_VERBOSE" "LIBHFMTS_ERROR")
+    target_link_options(HatchFormats PRIVATE "-fsanitize=address" "-static-asan")
+    target_compile_options(HatchFormats PRIVATE "-fsanitize=address")
+    target_link_libraries(HatchFormats PRIVATE asan)
+endif()
+
+find_package(ZLIB)
+if(${ZLIB_FOUND})
+    target_link_libraries(HatchFormats PRIVATE ZLIB::ZLIB)
+    target_compile_definitions(HatchFormats PRIVATE "LIBHFMTS_HAS_ZLIB")
+else()
+    message(WARNING "Zlib not found, some features of libHatchFormats will be disabled")
+endif()
+
 
 target_include_directories(HatchFormats PUBLIC "include/")
+
+install(TARGETS HatchFormats DESTINATION "lib")
+install(FILES ${LHF_C_INCLUDES} DESTINATION "include/hatch_formats/")
 
 if(COMPILE_DEMOS)
     add_executable(HatchExtractor "demos/extractor.cpp")

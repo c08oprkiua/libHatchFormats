@@ -1,6 +1,10 @@
 #ifndef LIBHATCHFMTS_UTILS_H
 #define LIBHATCHFMTS_UTILS_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stddef.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -8,19 +12,30 @@
 // common misc tools for reading/writing and common macros
 // This is NOT to be included in any header files of the library!
 
+// Definite errors, ie. things the user would want to catch happening.
+#ifdef LIBHFMTS_ERROR
+#define ERROR(...) printf(__VA_ARGS__)
+#define PTHIS_CHECK(ret) if(!p_this){ printf("p_this is not initialized!\n"); return ret;}
+#else
+#define ERROR(...)
+#define PTHIS_CHECK(ret)
+#endif
+
+// Things that may be of concern but may also be intended by the user.
 #ifdef LIBHFMTS_DEBUG
 #define DEBUGGING(...) printf(__VA_ARGS__)
 #else
 #define DEBUGGING(...)
 #endif
 
+// Extra verbose stuff.
 #ifdef LIBHFMTS_VERBOSE
 #define VERBOSE(...) printf(__VA_ARGS__)
 #else
 #define VERBOSE(...)
 #endif
 
-#define PTHIS_CHECK(ret) if(!p_this){ printf("p_this is not initialized!\n"); return ret;}
+
 
 #define BASIC_ARRAY_API(prefix, suffix, this_type, array_type)\
 void prefix##_add_##suffix(this_type *p_this, array_type *p_type);\
@@ -57,12 +72,19 @@ size_t corrected_fwrite(void *a1, size_t a2, size_t a3, FILE *a4);
 void read_headered_string(char *p_str, FILE *p_file);
 void write_headered_string(char *p_str, FILE *p_file);
 
-size_t read_zlib_data(uint32_t *p_compressed, uint32_t *p_uncompressed, uint8_t *p_data, FILE *p_file);
-size_t write_zlib_data(uint32_t *p_compressed, uint32_t *p_uncompressed, uint8_t *p_data, FILE *p_file);
+typedef struct CompressionResults {
+    void *compressed_data;
+    void *uncompressed_data;
+    size_t compressed_size;
+    size_t uncompressed_size;
+} CompressionResults;
+
+size_t read_zlib_data(CompressionResults *p_this);
+size_t write_zlib_data(CompressionResults *p_this);
 
 static inline int get_msb(int p_num){
     int current_shift_offset = 0;
-    for(int file_cnt = p_num; file_cnt > 0; file_cnt >>= 1){
+    for(int bit_idx = p_num; bit_idx > 0; bit_idx >>= 1){
         current_shift_offset++;
     }
     return current_shift_offset;
@@ -70,5 +92,9 @@ static inline int get_msb(int p_num){
 
 //TODO:
 // File names should be owned by library; raw file data in archives should not
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

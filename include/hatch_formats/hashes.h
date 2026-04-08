@@ -1,6 +1,10 @@
 #ifndef LIBHATCHFMTS_HASHES_H
 #define LIBHATCHFMTS_HASHES_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 #include <stddef.h>
 
@@ -17,5 +21,9 @@ uint32_t HatchHashing_murmur(const void* data, size_t size, uint32_t hash);
 
 #define HatchHashing_crc32_default(data, size) HatchHashing_crc32(data, size, HATCH_CRC_MAGIC_VALUE)
 #define HatchHashing_murmur_default(data, size) HatchHashing_murmur(data, size, HATCH_MURMUR_MAGIC_VALUE)
+
+#ifdef __cplusplus
+};
+#endif
 
 #endif

@@ -1,6 +1,10 @@
 #ifndef LIBHATCHFMTS_HSCN_H
 #define LIBHATCHFMTS_HSCN_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 #include <stddef.h>
 
@@ -103,5 +107,9 @@ int HatchScene_load(HatchScene *p_this, uint8_t *p_data, size_t p_data_size);
 
 void HatchScene_add_entity(HatchScene *p_this, HatchSceneEntity *p_type);
 bool HatchScene_remove_entity(HatchScene *p_this, uint32_t p_hash);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

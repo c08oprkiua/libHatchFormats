@@ -1,6 +1,10 @@
 #ifndef LIBHATCHFMTS_BYTECODE_H
 #define LIBHATCHFMTS_BYTECODE_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -163,5 +167,9 @@ int HSLBytecode_load(HSLBytecode *p_this, uint8_t *p_data, size_t p_data_size);
 
 
 HSLFunction *HSLBytecode_get_function(HSLBytecode *p_this, const uint32_t p_hash);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

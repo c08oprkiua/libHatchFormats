@@ -41,3 +41,6 @@ There are various demos of the library in the `demos/` directory. These will be 
 - [ ] Basic reading
 - [ ] Basic writing
 
+### Hatch Model (`.hmdl`)
+- [ ] Basic reading
+- [ ] Basic writing
