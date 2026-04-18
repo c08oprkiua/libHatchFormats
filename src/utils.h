@@ -35,11 +35,11 @@ extern "C" {
 #define VERBOSE(...)
 #endif
 
-
-
 #define BASIC_ARRAY_API(prefix, suffix, this_type, array_type)\
 void prefix##_add_##suffix(this_type *p_this, array_type *p_type);\
 bool prefix##_remove_##suffix(this_type *p_this, uint32_t p_idx);\
+int prefix##_expand_##suffix(this_type *p_this, uint32_t p_new_size);\
+int prefix##_shrink_##suffix(this_type *p_this, uint32_t p_new_size);\
 
 #define MAP_ARRAY_API(prefix, suffix, this_type, key_type, value_type)\
 void prefix##_add_##suffix(this_type *p_this, value_type p_type);\

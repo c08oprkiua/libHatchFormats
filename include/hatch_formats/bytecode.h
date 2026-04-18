@@ -12,6 +12,10 @@ extern "C" {
 typedef enum HSLOptions {
     HAS_DEBUG_INFO = 1 << 0,
 	HAS_SOURCE_FILENAME = 1 << 1,
+	HAS_BYTECODE_VARNAMES = 1 << 2,
+	HAS_BREAKPOINTS = 1 << 3,
+
+	FULL_DEBUG_OPTIONS = 0xFF
 } HSLOptions;
 
 typedef enum HSLOpCodes {
@@ -119,17 +123,18 @@ typedef struct HSLVariable {
     union {
         float f;
         int i;
-        const char *str;
+        char *str;
     };
     uint8_t type;
 } HSLVariable;
 
 typedef struct HSLDebugVariable {
     HSLVariable core;
+    char *name;
     // Pointer to a generic newline-seperated list of metadata for the type.
     // For example, for ints, this could contain metadata that suggests values should be restricted to an enum's bounds.
-    char *metadata;
-    bool is_const;
+    //char *metadata;
+    uint8_t flags;
 } HSLDebugVariable;
 
 typedef struct HSLFunction {
@@ -146,7 +151,7 @@ typedef struct HSLFunction {
 } HSLFunction;
 
 typedef struct HSLBytecode {
-    const char *source_file;
+    char *source_file;
 
     uint32_t *function_hashes;
     HSLFunction *functions;

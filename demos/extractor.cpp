@@ -85,7 +85,7 @@ int main(int arg_count, char **arg_vector){
 
             if (file != NULL){
                 file->filename = (char *) calloc(filename_len + 1, sizeof(char));
-                memcpy(file->filename, cur_filename, filename_len);
+                memcpy(file->filename, cur_filename, filename_len + 1);
             } else {
                 printf("File %s at line %u is not in the archive\n", cur_filename, name_count);
             }

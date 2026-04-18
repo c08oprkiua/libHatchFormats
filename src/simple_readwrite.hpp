@@ -43,6 +43,8 @@ SRWIO_FORCE_INLINE size_t srwio_fwrite(void *a1, size_t a2, size_t a3, FILE *a4)
 
 #define SRWIO_RWFUNC constexpr SimpleReadWriteFunc *rwfunc{t_pass > 0 ? &srwio_fwrite : &fread}
 
+#define SRWIO_IS_WRITING (t_pass > SRWIO_READ_1)
+
 #define SRWIO_BEGIN_FILE(file_path, file_attributes)\
     constexpr SimpleReadWriteFunc *rwfunc{t_pass > 0 ? &srwio_fwrite : &fread};\
     FILE *srwio_file;\
@@ -54,5 +56,6 @@ SRWIO_FORCE_INLINE size_t srwio_fwrite(void *a1, size_t a2, size_t a3, FILE *a4)
 
 #define SRWIO_VAL(val)\
     rwfunc(&val, sizeof(val), 1, srwio_file)
+
 
 #endif
