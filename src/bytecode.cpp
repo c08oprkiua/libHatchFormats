@@ -117,7 +117,7 @@ SRWIO_FUNC int internal_Bytecode_readwrite(HSLBytecode *p_this, FILE *srwio_file
                     break;
                 }
                 case 3:{ //string
-                    strfunc(cur->str, srwio_file);
+                    cur->str = strfunc(cur->str, srwio_file);
                     printf("Const %i; String: %s\n", i_const, cur->str);
                     break;
                 }
@@ -140,7 +140,7 @@ SRWIO_FUNC int internal_Bytecode_readwrite(HSLBytecode *p_this, FILE *srwio_file
             if (num_locals){
                 for (int i_local = 0; i_local < num_locals; i_local++){
                     HSLDebugVariable var;
-                    strfunc(var.name, srwio_file);
+                    var.name = strfunc(var.name, srwio_file);
                     SRWIO_VAL(var.flags);
                 }
             }
@@ -149,7 +149,7 @@ SRWIO_FUNC int internal_Bytecode_readwrite(HSLBytecode *p_this, FILE *srwio_file
             if (num_module_locals){
                 for (int i_local = 0; i_local < num_module_locals; i_local++){
                     HSLDebugVariable var;
-                    strfunc(var.name, srwio_file);
+                    var.name = strfunc(var.name, srwio_file);
                     SRWIO_VAL(var.flags);
                 }
             }
@@ -172,35 +172,38 @@ SRWIO_FUNC int internal_Bytecode_readwrite(HSLBytecode *p_this, FILE *srwio_file
 
         if constexpr (!SRWIO_IS_WRITING){
             p_this->token_hashes = (uint32_t *) malloc(sizeof(uint32_t) * p_this->token_count);
-            p_this->token_names = (const char **) malloc(sizeof(char *) * p_this->token_count);
+            p_this->token_names = (char **) malloc(sizeof(char *) * p_this->token_count);
         }
 
-        char token_str[512];
-
         for (int i_tok = 0; i_tok < p_this->token_count; i_tok++){
-            strfunc(token_str, srwio_file);
-            uint32_t str_hash = HatchHashing_murmur_default(token_str, strlen(token_str));
+            p_this->token_names[i_tok] = strfunc(p_this->token_names[i_tok], srwio_file);
+            uint32_t str_hash = HatchHashing_murmur_default(p_this->token_names[i_tok], strlen(p_this->token_names[i_tok]));
 
-            p_this->token_names[i_tok] = token_str;
-            p_this->token_hashes[i_tok] = str_hash;
-
-            printf("Token %u:\n\tName: %s\n\tHash: %u\n", i_tok ,token_str, str_hash);
+            printf("Token %u:\n\tName: %s\n\tHash: %u\n", i_tok ,p_this->token_names[i_tok], str_hash);
 
             HSLFunction *tokened = HSLBytecode_get_function(p_this, str_hash);
 
             if (tokened){
-                tokened->name = token_str;
+                tokened->name = p_this->token_names[i_tok];
             } else {
-                printf("\tDebug name %s not mapped to any function!\n", token_str);
+                printf("\tDebug name %s not mapped to any function!\n", p_this->token_names[i_tok]);
             }
         } //end i_tok
     }
 
     if (p_this->options & HAS_SOURCE_FILENAME){
-        strfunc(p_this->source_file, srwio_file);
+        p_this->source_file = strfunc(p_this->source_file, srwio_file);
         printf("Source file name : %s\n", p_this->source_file);
     }
 
     fclose(srwio_file);
     return 1;
+}
+
+extern "C" int CPP_Bytecode_read(HSLBytecode *p_this, FILE *srwio_file){
+    return internal_Bytecode_readwrite<SRWIO_READ>(p_this, srwio_file);
+}
+
+extern "C" int CPP_Bytecode_write(HSLBytecode *p_this, FILE *srwio_file){
+    return internal_Bytecode_readwrite<SRWIO_WRITE>(p_this, srwio_file);
 }

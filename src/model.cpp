@@ -9,8 +9,7 @@
 SRWIO_FUNC int internal_MaterialInfo_readwrite(HatchMaterialInfo *p_this, FILE *srwio_file){
     SRWIO_RWFUNC; SRWIO_STRINGFUNC;
 
-    char *texture_path;
-    strfunc(texture_path, srwio_file);
+    char *texture_path = strfunc(texture_path, srwio_file);
     uint32_t color_idx;
     SRWIO_VAL(color_idx);
 }
@@ -95,8 +94,7 @@ SRWIO_FUNC int internal_Model_readwrite(HatchModel *p_this, FILE *srwio_file){
         SRWIO_VAL(material_count);
 
         if (material_count){
-            char *material_name = (char *)malloc(512);
-            strfunc(material_name, srwio_file);
+            char *material_name = strfunc(material_name, srwio_file);
 
             uint8_t content_flags;
             SRWIO_VAL(content_flags);
@@ -142,8 +140,7 @@ SRWIO_FUNC int internal_Model_readwrite(HatchModel *p_this, FILE *srwio_file){
 
         if (anim_count){
             for (int i_anim = 0; i_anim < anim_count; i_anim++){
-                char *anim_name = (char *) malloc(512);
-                strfunc(anim_name, srwio_file);
+                char *anim_name = strfunc(anim_name, srwio_file);
                 uint32_t start_frame, length;
                 SRWIO_VAL(start_frame);
                 SRWIO_VAL(length);
@@ -153,8 +150,7 @@ SRWIO_FUNC int internal_Model_readwrite(HatchModel *p_this, FILE *srwio_file){
 
     fseek(srwio_file, mesh_data_offset, SEEK_SET);{
         for (int i_mesh = 0; i_mesh < mesh_count; i_mesh++){
-            char *mesh_name;
-            strfunc(mesh_name, srwio_file);
+            char *mesh_name = strfunc(mesh_name, srwio_file);
 
             uint8_t vertex_typeflags;
             SRWIO_VAL(vertex_typeflags);

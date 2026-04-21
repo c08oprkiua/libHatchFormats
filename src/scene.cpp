@@ -46,7 +46,7 @@ SRWIO_FUNC int internal_HatchScene_readwrite(HatchScene *p_this, FILE *cfile){
         for (int i_layer = 0; i_layer < p_this->layer_count; i_layer++){
             HatchSceneLayer *current_layer = &p_this->layers[i_layer];
 
-            strfunc(current_layer->name, cfile);
+            current_layer->name = strfunc(current_layer->name, cfile);
 
             rwfunc(&current_layer->draw_behavior, sizeof(uint8_t), 1, cfile);
             rwfunc(&current_layer->draw_group, sizeof(uint8_t), 1, cfile);
@@ -99,7 +99,7 @@ SRWIO_FUNC int internal_HatchScene_readwrite(HatchScene *p_this, FILE *cfile){
     for (int class_idx = 0; class_idx < p_this->class_count; class_idx++){
         HatchSceneClass *cur_class = &p_this->classes[class_idx];
 
-        strfunc(cur_class->class_name, cfile);
+        cur_class->class_name = strfunc(cur_class->class_name, cfile);
 
         rwfunc(&cur_class->property_count, sizeof(uint8_t), 1, cfile);
 
@@ -109,7 +109,7 @@ SRWIO_FUNC int internal_HatchScene_readwrite(HatchScene *p_this, FILE *cfile){
         }
 
         for (int prop_idx = 0; prop_idx < cur_class->property_count; prop_idx++){
-            strfunc(cur_class->property_names[prop_idx], cfile);
+            cur_class->property_names[prop_idx] = strfunc(cur_class->property_names[prop_idx], cfile);
             rwfunc(&cur_class->property_types[prop_idx], sizeof(uint8_t), 1, cfile);
         }
     }
@@ -189,4 +189,12 @@ SRWIO_FUNC int internal_HatchScene_readwrite(HatchScene *p_this, FILE *cfile){
     fclose(cfile);
 
     return 0;
+}
+
+extern "C" int CPP_Scene_read(HatchScene *p_this, FILE *srwio_file){
+    return internal_HatchScene_readwrite<SRWIO_READ>(p_this, srwio_file);
+}
+
+extern "C" int CPP_Scene_write(HatchScene *p_this, FILE *srwio_file){
+    return internal_HatchScene_readwrite<SRWIO_WRITE>(p_this, srwio_file);
 }

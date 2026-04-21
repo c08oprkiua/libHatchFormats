@@ -157,7 +157,7 @@ typedef struct HSLBytecode {
     HSLFunction *functions;
 
     uint32_t *token_hashes;
-    const char **token_names;
+    char **token_names;
 
     uint32_t function_count, token_count;
 

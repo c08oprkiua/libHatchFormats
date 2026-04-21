@@ -14,23 +14,27 @@ size_t corrected_fwrite(void *a1, size_t a2, size_t a3, FILE *a4){
     return fwrite(a1, a2, a3, a4);
 }
 
-void read_headered_string(char *p_str, FILE *p_file){
-    uint8_t name_len;
+char * read_headered_string(void *p_str, FILE *p_file){
+    uint8_t name_len = 0;
 
     fread(&name_len, sizeof(uint8_t), 1, p_file);
     if (name_len > 0){
-        p_str = (char *) malloc(name_len * sizeof(char));
-        fread((void *) p_str, sizeof(char), name_len, p_file);
+        p_str = malloc((name_len + 1) * sizeof(char));
+        fread(p_str, sizeof(char), name_len, p_file);
     }
+
+    return p_str;
 }
 
-void write_headered_string(char *p_str, FILE *p_file){
+char * write_headered_string(void *p_str, FILE *p_file){
     uint8_t name_len = strlen(p_str);
 
     fwrite(&name_len, sizeof(uint8_t), 1, p_file);
     if (name_len > 0){
-        fwrite((void *) p_str, sizeof(char), name_len, p_file);
+        fwrite(p_str, sizeof(char), name_len, p_file);
     }
+
+    return p_str;
 }
 
 size_t read_zlib_data(CompressionResults *p_this){

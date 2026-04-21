@@ -5,15 +5,17 @@ project(HatchFormats
 )
 
 set(CMAKE_C_STANDARD 23)
-set(CMAKE_CPP_STANDARD 20)
+set(CMAKE_CXX_STANDARD 20)
 
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1) #For IDEs
 
-option(COMPILE_DEMOS "Compile demos for libHatchFormats" TRUE)
-option(LIBHFMTS_DEBUG "Compile libHatchFormats with debug outputs" TRUE)
-option(LIBHFMTS_VERBOSE "Compile libHatchFormats with verbose information outputs" TRUE)
+option(COMPILE_DEMOS "Compile demos for libHatchFormats" 1)
+option(LIBHFMTS_DEBUG "Compile libHatchFormats with debug outputs" 1)
+option(LIBHFMTS_VERBOSE "Compile libHatchFormats with verbose information outputs" 1)
+option(LIBHFMTS_ASAN "Compile libHatchFormats with aSan, for debugging" 0)
 
 set(LHF_C_INCLUDES
     "include/hatch_formats/anim.h"
@@ -33,30 +35,47 @@ set(LHF_C_SOURCES
 )
 
 set(LHF_CXX_SOURCES
+    "src/anim.cpp"
     "src/archive.cpp"
+    "src/bytecode.cpp"
+    "src/model.cpp"
+    "src/scene.cpp"
 )
 
 add_library(HatchFormats ${LHF_C_SOURCES} ${LHF_CXX_SOURCES})
 
-#TODO: other-than-GCC options
-target_link_options(HatchFormats PRIVATE "-nostdlib++")
-target_compile_options(HatchFormats PRIVATE "-fno-unwind-tables" "-fno-rtti")
+find_package(ZLIB)
 
 if(${CMAKE_BUILD_TYPE} STREQUAL "Debug")
-    target_compile_definitions(HatchFormats PRIVATE "LIBHFMTS_DEBUG" "LIBHFMTS_VERBOSE" "LIBHFMTS_ERROR")
-    target_link_options(HatchFormats PRIVATE "-fsanitize=address" "-static-asan")
-    target_compile_options(HatchFormats PRIVATE "-fsanitize=address")
-    target_link_libraries(HatchFormats PRIVATE asan)
+    set(LIBHFMTS_DEBUG ON)
+    set(LIBHFMTS_VERBOSE ON)
+    set(LIBHFMTS_ERROR ON)
 endif()
 
-find_package(ZLIB)
-if(${ZLIB_FOUND})
-    target_link_libraries(HatchFormats PRIVATE ZLIB::ZLIB)
-    target_compile_definitions(HatchFormats PRIVATE "LIBHFMTS_HAS_ZLIB")
-else()
-    message(WARNING "Zlib not found, some features of libHatchFormats will be disabled")
-endif()
+#TODO: other-than-GCC options
 
+target_compile_definitions(HatchFormats PRIVATE
+    $<IF:$<BOOL:LIBHFMTS_DEBUG>, "LIBHFMTS_DEBUG", " ">
+    $<IF:$<BOOL:LIBHFMTS_VERBOSE>, "LIBHFMTS_VERBOSE", " ">
+    $<IF:$<BOOL:LIBHFMTS_ERROR>, "LIBHFMTS_ERROR", " ">
+    $<IF:$<BOOL:ZLIB_FOUND>, "LIBHFMTS_HAS_ZLIB", " ">
+)
+
+target_link_options(HatchFormats PRIVATE
+    "-nostdlib++"
+    $<IF:$<BOOL:LIBHFMTS_ASAN>, "-fsanitize=address -static-asan", " ">
+)
+
+target_compile_options(HatchFormats PRIVATE
+    "-fno-unwind-tables"
+    $<IF:$<COMPILE_LANGUAGE:CXX>, "-fno-rtti", "">
+    $<IF:$<BOOL:LIBHFMTS_ASAN>, "-fsanitize=address", " ">
+)
+
+target_link_libraries(HatchFormats PRIVATE
+    $<IF:$<BOOL:LIBHFMTS_ASAN>, "asan", " ">
+    $<IF:$<BOOL:ZLIB_FOUND>, "ZLIB::ZLIB", " ">
+)
 
 target_include_directories(HatchFormats PUBLIC "include/")
 
@@ -70,4 +89,6 @@ if(COMPILE_DEMOS)
     target_link_libraries(RSDKv4ToHSCN HatchFormats)
     add_executable(RSDKv5ToHSCN "demos/rsdkv5_to_hscn.c")
     target_link_libraries(RSDKv5ToHSCN HatchFormats)
+    add_executable(HatchAseToAnim "demos/aseprite_to_anim.cpp")
+    target_link_libraries(HatchAseToAnim asan HatchFormats)
 endif()

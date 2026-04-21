@@ -35,6 +35,11 @@ extern "C" {
 #define VERBOSE(...)
 #endif
 
+// For checking if a pointer points into an array
+#define IN_ARRAY_RANGE(val, start, end) (( val >= start) && ( val < end ))
+
+#define FREE_NULL(ptr) free(ptr); ptr = 0;
+
 #define BASIC_ARRAY_API(prefix, suffix, this_type, array_type)\
 void prefix##_add_##suffix(this_type *p_this, array_type *p_type);\
 bool prefix##_remove_##suffix(this_type *p_this, uint32_t p_idx);\
@@ -63,14 +68,14 @@ typedef enum ReadWritePass {
 
 // I've thought about changing the library to C++ to make this optimize-able with templates, but nah
 typedef size_t (ReadWriteFunc)(void *, size_t, size_t, FILE *);
-typedef void (ReadWriteHeaderString)(char *, FILE *);
+typedef char *(ReadWriteHeaderString)(void *, FILE *);
 typedef size_t (ReadWriteZlibData)(uint32_t *p_comp, uint32_t *p_uncomp, uint8_t *p_data, FILE *);
 
 //literally just fwrite but without the const in the first arg, so that signatures match
 size_t corrected_fwrite(void *a1, size_t a2, size_t a3, FILE *a4);
-
-void read_headered_string(char *p_str, FILE *p_file);
-void write_headered_string(char *p_str, FILE *p_file);
+//will allocate p_str
+char * read_headered_string(void *p_str, FILE *p_file);
+char * write_headered_string(void *p_str, FILE *p_file);
 
 typedef struct CompressionResults {
     void *compressed_data;
